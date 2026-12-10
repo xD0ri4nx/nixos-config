@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
     mangowm = {
       url = "github:mangowm/mango";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -12,12 +13,16 @@
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    luciole = {
+      url = "github:noctalia-dev/luciole";
+    };
   };
 
-  outputs = { self, nixpkgs, mangowm, llm-agents, ... }: {
+  outputs = { self, nixpkgs, mangowm, llm-agents, luciole, ... }@inputs: {
     nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
-      specialArgs = { inherit mangowm llm-agents; };
+      specialArgs = { inherit inputs mangowm llm-agents luciole; };
       modules = [
         ./configuration.nix
       ];

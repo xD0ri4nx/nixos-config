@@ -2,14 +2,21 @@
 # your system. Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, lib, pkgs, mangowm, llm-agents, ... }:
+{ config, lib, pkgs, inputs, mangowm, llm-agents, ... }:
 
 {
   imports = [
     # Local machine hardware scan
     /etc/nixos/hardware-configuration.nix
     mangowm.nixosModules.mango
+    inputs.luciole.nixosModules.default
   ];
+
+  # File manager: Luciole + GVfs (for Trash & network folders)
+  programs.luciole.enable = true;
+  services.gvfs.enable = true;
+  # Optional if using network folder discovery:
+  # services.avahi.enable = true;
 
   # Bootloader
   boot.loader.systemd-boot.enable = true;
@@ -129,12 +136,16 @@
   # Install Firefox
   programs.firefox.enable = true;
 
-  # Enable Flakes, Numtide Binary Cache & allow unfree packages (from WSL config)
+  # Enable Flakes, Binary Caches (Numtide + Noctalia) & allow unfree packages
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
-    extra-substituters = [ "https://cache.numtide.com" ];
+    extra-substituters = [
+      "https://cache.numtide.com"
+      "https://noctalia.cachix.org"
+    ];
     extra-trusted-public-keys = [
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
     ];
   };
   nixpkgs.config.allowUnfree = true;
@@ -155,7 +166,7 @@
     slurp
     vivaldi
     ghostty
-    
+
     # CLI & Dev Tools (merged from WSL config + bare-metal config)
     neovim
     wget
@@ -168,6 +179,7 @@
     cbonsai
     vim
     btop
+
     # Coding agents from numtide/llm-agents.nix
     #llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
     llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode2
