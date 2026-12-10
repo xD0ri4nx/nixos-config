@@ -154,7 +154,8 @@
     grim
     slurp
     vivaldi
-
+    ghostty
+    
     # CLI & Dev Tools (merged from WSL config + bare-metal config)
     neovim
     wget
@@ -166,7 +167,7 @@
     cmatrix
     cbonsai
     vim
-
+    btop
     # Coding agents from numtide/llm-agents.nix
     #llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
     llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode2
