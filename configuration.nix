@@ -81,16 +81,24 @@
   # Backup Desktop Environment: KDE Plasma 6
   services.desktopManager.plasma6.enable = true;
 
-  # XDG Portals (wlr for Mango + kde for Plasma 6 & Qt file dialogs)
-  xdg.portal = {
-    enable = true;
-    wlr.enable = true;
-    extraPortals = [ pkgs.kdePackages.xdg-desktop-portal-kde ];
-    config = {
-      common.default = [ "kde" ];
-    };
-  };
+ # XDG Portals (Luciole file picker + wlr for Mango + kde/gtk fallbacks)
+ xdg.portal = {
+   enable = true;
+   wlr.enable = true;
+   extraPortals = [
+     inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
+     pkgs.xdg-desktop-portal-gtk
+     pkgs.kdePackages.xdg-desktop-portal-kde
+   ];
+   config = {
+     common = {
+       default = [ "kde" ];
+       "org.freedesktop.impl.portal.FileChooser" = [ "luciole" "gtk" ];
+     };
+   };
+ };
 
+ 
   # Configure keymap in X11
   services.xserver.xkb = {
     layout = "us";
